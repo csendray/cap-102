@@ -1,0 +1,6 @@
+ID,title,stock,price,author_ID
+9a1b2c3d-1111-4aaa-8bbb-1234567890ab,CAP Fundamentals,15,499.00,1e3d4c9a-1f2a-4c3b-8c5b-6f7a8e2b3a4e
+9a1b2c3d-2222-4aaa-8bbb-1234567890ac,OData Deep Dive,10,599.00,2e3d4c9a-1f2a-4c3b-8c5b-6f7a8e2b3a4f
+9a1b2c3d-3333-4aaa-8bbb-1234567890ad,SAP CAP Modeling Guide,20,699.00,3e3d4c9a-1f2a-4c3b-8c5b-6f7a8e2b3a40
+9a1b2c3d-4444-4aaa-8bbb-1234567890ae,Cloud Foundry Explained,8,799.00,4e3d4c9a-1f2a-4c3b-8c5b-6f7a8e2b3a41
+9a1b2c3d-5555-4aaa-8bbb-1234567890af,HANA for Developers,12,899.00,5e3d4c9a-1f2a-4c3b-8c5b-6f7a8e2b3a42
