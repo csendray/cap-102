@@ -1,42 +1,92 @@
 _schema-version: 3.3.0
 ID: cap_demo_102
+description: A simple CAP project.
 version: 1.0.0
-description: "A simple CAP project."
+modules:
+- name: cap_demo_102-srv
+  type: nodejs
+  path: gen/srv
+  requires:
+  - name: cap_demo_102-db
+  provides:
+  - name: srv-api
+    properties:
+      srv-url: ${default-url}
+  parameters:
+    buildpack: nodejs_buildpack
+    instances: 1
+  build-parameters:
+    builder: npm-ci
+- name: cap_demo_102-db-deployer
+  type: hdb
+  path: gen/db
+  requires:
+  - name: cap_demo_102-db
+  parameters:
+    buildpack: nodejs_buildpack
+- name: cap_demo_102-destination-content
+  type: com.sap.application.content
+  requires:
+  - name: cap_demo_102-destination-service
+    parameters:
+      content-target: true
+  - name: cap_demo_102_html_repo_host
+    parameters:
+      service-key:
+        name: cap_demo_102_html_repo_host-key
+  - name: uaa_cap_demo_102
+    parameters:
+      service-key:
+        name: uaa_cap_demo_102-key
+  parameters:
+    content:
+      instance:
+        destinations:
+        - Name: BookStoreManagedAppRouter_cap_demo_102_html_repo_host
+          ServiceInstanceName: cap_demo_102-html5-app-host-service
+          ServiceKeyName: cap_demo_102_html_repo_host-key
+          sap.cloud.service: BookStoreManagedAppRouter
+        - Authentication: OAuth2UserTokenExchange
+          Name: BookStoreManagedAppRouter_uaa_cap_demo_102
+          ServiceInstanceName: cap_demo_102-xsuaa-service
+          ServiceKeyName: uaa_cap_demo_102-key
+          sap.cloud.service: BookStoreManagedAppRouter
+        existing_destinations_policy: ignore
+  build-parameters:
+    no-source: true
+resources:
+- name: cap_demo_102-db
+  type: com.sap.xs.hdi-container
+  parameters:
+    service: hana
+    service-plan: hdi-shared
+- name: cap_demo_102-destination-service
+  type: org.cloudfoundry.managed-service
+  parameters:
+    config:
+      HTML5Runtime_enabled: true
+      version: 1.0.0
+    service: destination
+    service-name: cap_demo_102-destination-service
+    service-plan: lite
+- name: cap_demo_102_html_repo_host
+  type: org.cloudfoundry.managed-service
+  parameters:
+    service: html5-apps-repo
+    service-name: cap_demo_102-html5-app-host-service
+    service-plan: app-host
+- name: uaa_cap_demo_102
+  type: org.cloudfoundry.managed-service
+  parameters:
+    path: ./xs-security.json
+    service: xsuaa
+    service-name: cap_demo_102-xsuaa-service
+    service-plan: application
 parameters:
   enable-parallel-deployments: true
 build-parameters:
   before-all:
-    - builder: custom
-      commands:
-        - npm ci
-        - npx cds build --production
-modules:
-  - name: cap_demo_102-srv
-    type: nodejs
-    path: gen/srv
-    parameters:
-      instances: 1
-      buildpack: nodejs_buildpack
-    build-parameters:
-      builder: npm-ci
-    provides:
-      - name: srv-api # required by consumers of CAP services (e.g. approuter)
-        properties:
-          srv-url: ${default-url}
-    requires:
-      - name: cap_demo_102-db
-
-  - name: cap_demo_102-db-deployer
-    type: hdb
-    path: gen/db
-    parameters:
-      buildpack: nodejs_buildpack
-    requires:
-      - name: cap_demo_102-db
-
-resources:
-  - name: cap_demo_102-db
-    type: com.sap.xs.hdi-container
-    parameters:
-      service: hana
-      service-plan: hdi-shared
+  - builder: custom
+    commands:
+    - npm ci
+    - npx cds build --production
